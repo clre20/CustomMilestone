@@ -39,7 +39,7 @@
 - **效能**：
   - 高頻事件在最外層先檢查「有沒有成就用到這個類型」。
   - 不監聽玩家移動；生物群系、座標、統計等用低頻定時檢查並分批處理。
-  - 玩家資料用記憶體快取＋髒資料標記，定時以單一執行緒批次寫入 SQLite，登入前非同步預載。
+  - 玩家資料用記憶體快取＋髒資料標記，定時以單一執行緒批次寫入 SQLite（預設）或 MySQL（storage.database，換類型時自動搬移舊資料），登入前非同步預載。
 - **其他**：PlaceholderAPI 變數、GitHub 更新檢查、`config.yml` 與 `messages.yml` 自動補齊、所有文字都可在 `messages.yml` 修改。
 
 ## 指令與權限
@@ -216,7 +216,7 @@ Create custom advancements on Paper 26.x and later. Custom milestones are regist
 - **Rewards**: items with Data Components or the exact item from your hand, console commands, experience. Rewards that do not fit go to a pending-rewards list.
 - **Chest menus**: custom and vanilla categories, progress bars, hidden milestones, leaderboards, pending rewards. Left click only; every menu is signed (`InventoryHolder` and button PDC `custommilestone:gui`).
 - **In-game editor** with chat input (timeout, cancel keyword, length and format validation).
-- **Performance**: early returns on hot events, no move listener, batched periodic checks, in-memory cache with dirty flags and batched SQLite writes on a single thread.
+- **Performance**: early returns on hot events, no move listener, batched periodic checks, in-memory cache with dirty flags and batched SQLite (default) or MySQL writes on a single thread; switching database types migrates data automatically.
 - **Other**: PlaceholderAPI, GitHub update checker, auto-filled `config.yml` / `messages.yml`.
 
 ## Commands & Permissions
