@@ -196,76 +196,197 @@ milestones:
 
 ---
 
-# CustomMilestone (English)
+# CustomMilestone
 
+Create custom advancements on Paper 26.x and later. Custom milestones are registered as real vanilla advancements: the vanilla toast pops up when one is earned, the chat shows the vanilla-style announcement, they get their own tab in the `L` screen, and DiscordSRV syncs them to Discord automatically. Players use chest menus to see progress, leaderboards and pending rewards; admins can create and edit milestones in game.
 
-> **Update Checker**: When [HttpHub](https://github.com/clre20/HttpHub) is installed, update checks and operator login alerts are handled centrally by HttpHub via virtual threads, preventing redundant background connections.
-
-Create custom advancements on Paper 26.x and later. Custom milestones are registered as real vanilla advancements: the vanilla toast, the vanilla chat announcement, their own tab in the `L` screen, and automatic DiscordSRV sync. Players use chest menus for progress, leaderboards and pending rewards; admins can create and edit milestones in game.
+> **Update Checker**: When [HttpHub](https://github.com/clre20/HttpHub) is installed, update checks and admin join notices are handled centrally by HttpHub, so each plugin doesn't open its own connections and background threads.
 
 ## Features
 
 - **Real vanilla advancements**:
-  - Vanilla toast, vanilla chat announcement (respects `announceAdvancements`), vanilla advancement tab.
-  - DiscordSRV picks them up automatically.
-  - Falls back to a plugin-side announcement (chat, title, sound, DiscordSRV) if the server cannot register advancements.
-  - New milestones appear immediately; edits to already-registered ones update menus and logic at once and the vanilla screen after a restart (Paper 26.1 cannot unregister advancements at runtime).
-- **28 trigger types** with item/block/entity IDs and tags, plus prerequisites.
-- **Villager trade filters**: result item and item details, cost items, villager or wandering trader, profession, minimum level.
-- **Item acquisition with claim marks**: counted items get a hidden claim mark, so the same item does not count for anyone else or twice; only the counted items are marked.
-- **Rewards**: items with Data Components or the exact item from your hand, console commands, experience. Rewards that do not fit go to a pending-rewards list.
-- **Chest menus**: custom and vanilla categories, progress bars, hidden milestones, leaderboards, pending rewards. Left click only; every menu is signed (`InventoryHolder` and button PDC `custommilestone:gui`).
-- **In-game editor** with chat input (timeout, cancel keyword, length and format validation).
-- **Performance**: early returns on hot events, no move listener, batched periodic checks, in-memory cache with dirty flags and batched SQLite (default) or MySQL writes on a single thread; switching database types migrates data automatically.
-- **Other**: PlaceholderAPI, GitHub update checker, auto-filled `config.yml` / `messages.yml`.
+  - Vanilla toast, vanilla chat announcement (respects the `announceAdvancements` game rule) and a vanilla advancement tab.
+  - DiscordSRV already syncs vanilla advancements, so no extra setup is needed.
+  - If the server can't register advancements, it switches to fallback mode automatically: the plugin announces in chat with a title and sound, and also sends straight to the DiscordSRV main channel.
+  - Only changed milestones are re-registered, so a reload doesn't make online players reload every advancement.
+- **28 trigger types**:
+  - Break / place blocks, kill mobs / players, death, crafting, smelting, enchanting, brewing, anvil, fishing, breeding, taming, shearing, eating, villager trades, acquiring items, XP level, play time, login days, login streak, entering a world, entering a biome, reaching an area, any vanilla statistic, completing a vanilla advancement, number of custom milestones done, and manual (command).
+  - Targets accept item / block / mob IDs and tags (e.g. `#minecraft:logs`).
+  - Prerequisites: progress only counts after the prerequisite is done.
+- **Villager trade filters**:
+  - Result item and item details (e.g. a Mending book), cost items, villager or wandering trader, profession and minimum level.
+- **Item acquisition with claim marks**:
+  - When an item counts toward progress, a hidden claim mark is written on it; it doesn't count for anyone else, and dropping and picking it up again doesn't count twice.
+  - Only the counted items are marked, and marking stops once the milestone is done.
+  - Choose which sources count: picking up, taking from containers, crafting, smelting, fishing, trading.
+- **Rewards**:
+  - Items support Data Components (e.g. `diamond_sword[enchantments={sharpness:5}]`), or set the exact item in your hand as a reward in the editor with all its data kept.
+  - Console commands (with `%player%`, `%uuid%`, `%milestone%`) and experience.
+  - If the inventory is full, rewards go to "pending rewards" to claim from the menu, so nothing is lost.
+- **Chest menus**:
+  - Custom categories plus the 5 vanilla ones, progress bars, hidden milestones shown as `???`, leaderboards (with or without vanilla) and pending rewards.
+  - Left-click only; every menu is signed (`InventoryHolder` and the button PDC tag `custommilestone:gui`).
+- **In-game editor**:
+  - Create, edit and delete categories and milestones: name, description, icon, frame, hidden, trigger type, targets, amount, prerequisites and rewards.
+  - The hints for targets and amount and the advanced-condition buttons change with the trigger type (e.g. "vanilla statistic" shows the statistic and sub-item, "reach area" can use where you stand).
+  - Reward items: left-click any item in your inventory below to add it; identical items merge, and each can be set from 1 to 6400.
+  - For item / block triggers you can also click items in your inventory to add them as targets.
+  - Text is typed in chat with a timeout, cancel keyword, length and format checks. Changes are written to YAML right away.
+  - New milestones appear in the vanilla advancement screen immediately; edits to or deletion of registered milestones update the menus and progress logic at once, while the vanilla screen (L) and toast text update after a restart (Paper 26.1 can't remove registered advancements at runtime).
+- **Performance**:
+  - Hot events first check whether any milestone uses that trigger type.
+  - No movement listener; biomes, areas and statistics are checked on a slow timer in batches.
+  - Player data uses an in-memory cache with dirty flags, written in batches on one thread to SQLite (default) or MySQL (storage.database; data is migrated automatically when you switch), and is preloaded asynchronously before login.
+- **Other**: PlaceholderAPI placeholders, GitHub update checks, `config.yml` and `messages.yml` auto-fill, and all text editable in `messages.yml`.
 
 ## Commands & Permissions
 
-| Command | Description | Executor | Permission | Default |
+| Command | Description | Executor | Permission Node | Default |
 |---|---|---|---|---|
-| `/cm` | Open the menu | Player | `custommilestone.use` | Everyone |
-| `/cm help` | Help | Player / Console | `custommilestone.help` | Everyone |
+| `/cm` | Open the milestone menu | Player | `custommilestone.use` | Everyone |
+| `/cm help` | Command help | Player / Console | `custommilestone.help` | Everyone |
 | `/cm top` | Leaderboard | Player | `custommilestone.top` | Everyone |
-| `/cm view <player>` | View another player | Player | `custommilestone.view.others` | OP |
+| `/cm view <player>` | View another player's milestones | Player | `custommilestone.view.others` | OP |
 | `/cm edit` | In-game editor | Player | `custommilestone.admin.edit` | OP |
-| `/cm grant <player> <id>` | Grant | Player / Console | `custommilestone.admin.grant` | OP |
-| `/cm revoke <player> <id>` | Revoke | Player / Console | `custommilestone.admin.grant` | OP |
-| `/cm progress <player> <id> <add\|set> <n>` | Change progress | Player / Console | `custommilestone.admin.progress` | OP |
-| `/cm reset <player> [id]` | Reset | Player / Console | `custommilestone.admin.reset` | OP |
-| `/cm reload` | Reload | Player / Console | `custommilestone.admin.reload` | OP |
-| `/cm debug` | Show trigger events and progress changes live | Player | `custommilestone.admin.debug` | OP |
+| `/cm grant <player> <milestone>` | Grant a milestone | Player / Console | `custommilestone.admin.grant` | OP |
+| `/cm revoke <player> <milestone>` | Revoke a milestone | Player / Console | `custommilestone.admin.grant` | OP |
+| `/cm progress <player> <milestone> <add\|set> <amount>` | Change progress | Player / Console | `custommilestone.admin.progress` | OP |
+| `/cm reset <player> [milestone]` | Reset milestone data | Player / Console | `custommilestone.admin.reset` | OP |
+| `/cm debug` | Debug mode: show trigger events, progress changes and why something didn't count | Player | `custommilestone.admin.debug` | OP |
+| `/cm reload` | Reload settings and milestones | Player / Console | `custommilestone.admin.reload` | OP |
 | `/cm version` | Check for updates | Player / Console | `custommilestone.admin.version` | OP |
+| — | All admin permissions | — | `custommilestone.admin` | OP |
 
-> Main command `/custommilestone`, alias `/cm`. `custommilestone.admin.edit` can set console reward commands; give it only to trusted staff.
+> Main command `/custommilestone`, alias `/cm`. If another plugin also uses `/cm`, use `/custommilestone` or `/custommilestone:cm`.
+> Admins with `custommilestone.admin.version` get a notice 3 seconds after joining when a new version is out.
+> `custommilestone.admin.edit` can set reward commands that run as the console; give it only to trusted admins.
+> Grant, revoke, progress and reset also work on offline players; their item rewards go to pending rewards.
 
 ## Usage Examples
 
 ### 1. Create a milestone in game
 
-1. Run `/cm edit` and left-click "新增分類" (new category).
-2. Open the category and left-click "新增成就" (new milestone).
-3. Set the name, trigger, targets, amount and rewards.
+1. Run `/cm edit`, left-click "新增分類" (New category) and type the category ID and name in chat.
+2. Open the category and left-click "新增成就" (New milestone), then type its ID.
+3. On the milestone screen set the name, description, trigger type, targets and amount.
+4. Open "獎勵" (Rewards) and left-click items in your inventory below to add them (identical items merge); click a reward item above to change its amount. You can also add commands and experience.
+5. Run `/cm debug` and do it once for real; chat shows whether it counted and, if not, why (condition not met, prerequisite not done, creative mode).
 
 ```bash
 /cm edit
 ```
 
-### 2. Manage players
+### 2. Create milestones with YAML
+
+1. Add `mining.yml` to `plugins/CustomMilestone/milestones/` (the file name is the category ID).
+2. Write the content below and run `/cm reload`.
+
+```yaml
+category:
+  name: "&bMining"
+  icon: diamond_pickaxe
+  order: 3
+milestones:
+  deep_miner:
+    name: "&bDeep Miner"
+    description: ["Mine 100 deepslate"]
+    icon: deepslate
+    frame: goal
+    trigger:
+      type: BREAK_BLOCK
+      targets: [deepslate]
+      amount: 100
+      options:
+        natural-only: true
+    rewards:
+      exp: 200
+      items:
+        - "diamond_pickaxe[enchantments={efficiency:4}] x1"
+      commands:
+        - "say %player% became a deep miner!"
+```
+
+### 3. Manage players' milestones
+
+1. Grant or revoke:
 
 ```bash
 /cm grant Steve deep_miner
+/cm revoke Steve deep_miner
+```
+
+2. Change progress (handy for NPCs or other plugins using the `MANUAL` type):
+
+```bash
 /cm progress Steve deep_miner add 10
+/cm progress Steve deep_miner set 50
+```
+
+3. Reset:
+
+```bash
+/cm reset Steve deep_miner
 /cm reset Steve
 ```
 
-## Configurable Keys
+## Trigger Types
+
+| Type | Description | Targets | Advanced conditions (`trigger.options`) |
+|---|---|---|---|
+| `BREAK_BLOCK` | Break blocks | Blocks, #tags | `natural-only`: blocks you placed don't count |
+| `PLACE_BLOCK` | Place blocks | Blocks, #tags | |
+| `KILL_ENTITY` | Kill mobs | Mobs, #tags | `exclude-spawner`: ignore spawner / spawn egg mobs (default true) |
+| `KILL_PLAYER` | Kill players | | |
+| `DEATH` | Die | Death causes (`FALL`, `LAVA`…) | |
+| `CRAFT` | Craft (shift-crafting counts correctly) | Items | |
+| `SMELT` | Take out of a furnace | Items | |
+| `ENCHANT` | Enchanting table | Items | `enchantments`: `[sharpness:5]` |
+| `BREW` | Brew | `potion` etc. | `potion-types`: `[strength]` |
+| `ANVIL` | Take out of an anvil | Items | |
+| `FISH` | Fish | Items | `item`: item details |
+| `BREED` / `TAME` / `SHEAR` | Breed, tame, shear | Mobs | |
+| `CONSUME` | Eat or drink | Items | `item` |
+| `TRADE` | Villager trades | Result items | `item`, `merchants` (`villager`, `wandering_trader`), `professions`, `min-level`, `costs` |
+| `ACQUIRE_ITEM` | Acquire items (claim marks) | Items | `sources` (`PICKUP`, `CONTAINER`, `CRAFT`, `SMELT`, `FISH`, `TRADE`), `item` |
+| `LEVEL` | XP level | | |
+| `PLAYTIME` | Play time (minutes) | | |
+| `LOGIN_DAYS` / `LOGIN_STREAK` | Login days / login streak | | |
+| `ENTER_WORLD` | Enter a world | World names | |
+| `ENTER_BIOME` | Enter a biome | Biomes | |
+| `REACH_REGION` | Reach an area | | `world`, `min`, `max` (`x,y,z`) |
+| `STATISTIC` | Any vanilla statistic | | `statistic` (e.g. `JUMP`), `sub` |
+| `ADVANCEMENT` | Complete a vanilla advancement | Advancement ID (`story/mine_diamond`) | |
+| `MILESTONE_COUNT` | Number of custom milestones done | | `category` |
+| `MANUAL` | Only advanced by command | | |
+
+> No targets means any (kill triggers without targets exclude armor stands). Vanilla statistics and play time include what was earned before the plugin was installed. Creative and spectator modes don't count by default. Items from `/give` don't count for "acquire items".
+
+## Configuration
 
 | `config.yml` | Description |
 |---|---|
-| `display.mode` | `auto` (vanilla advancements, fall back on failure) or `fallback` |
+| `settings.timezone` | Time zone used for login days and login streak |
+| `settings.ignore-creative` | Creative / spectator modes don't count |
+| `display.mode` | `auto` (vanilla advancements, fall back on failure) or `fallback` (always fallback) |
+| `display.fallback.show-title` / `sound` | Title and sound in fallback mode |
 | `storage.save-interval-seconds` | Batch write interval |
-| `rewards.pending-limit` | Pending reward cap per player |
-| `periodic-check.interval-seconds` | Periodic check interval |
-| `leaderboard.refresh-minutes` | Leaderboard refresh interval |
+| `rewards.pending-limit` | Pending reward cap per player; beyond it rewards drop at the player's feet |
+| `periodic-check.interval-seconds` / `players-per-tick` | Periodic check interval and players per tick |
+| `leaderboard.refresh-minutes` / `size` | Leaderboard refresh interval and number of ranks |
 | `item-claim.enabled` | Claim marks for acquired items |
-| `update-checker.check-on-startup` | Check GitHub on startup |
+| `anti-abuse.placed-blocks-per-chunk` | Max player-placed blocks remembered per chunk |
+| `chat-input.timeout-seconds` / `cancel-keywords` | Editor chat input timeout and cancel words |
+| `discordsrv.fallback-sync` | Send to DiscordSRV directly in fallback mode |
+| `update-checker.check-on-startup` / `notify-on-join` | Check for updates on startup and notify on join |
+
+| PlaceholderAPI | Description |
+|---|---|
+| `%custommilestone_completed%` / `_total` / `_percent` | Custom milestones done, total, percent |
+| `%custommilestone_vanilla_completed%` / `_vanilla_total` | Vanilla advancements done, total |
+| `%custommilestone_progress_<id>%` / `_target_<id>` / `_done_<id>` | Progress, target and done state of one milestone |
+| `%custommilestone_pending%` | Pending rewards |
+| `%custommilestone_login_days%` / `_login_streak` | Login days, login streak |
+| `%custommilestone_top_<rank>_name%` / `_value` | Leaderboard (custom only) |
+| `%custommilestone_top_vanilla_<rank>_name%` / `_value` | Leaderboard (with vanilla) |
+
+> Custom milestones are stored as a datapack in `world/datapacks/bukkit/data/custommilestone/`. To remove the plugin completely, delete that folder too.
