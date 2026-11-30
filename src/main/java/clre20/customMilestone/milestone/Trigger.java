@@ -72,7 +72,7 @@ public final class Trigger {
     public static Trigger fromSection(ConfigurationSection s, Consumer<String> warn) {
         TriggerType type = TriggerType.parse(s.getString("type"));
         if (type == null) {
-            warn.accept("未知的觸發類型：" + s.getString("type"));
+            warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-unknown-type", "type", s.getString("type")));
             return null;
         }
         List<String> targets = s.isList("targets") ? s.getStringList("targets")
@@ -117,10 +117,10 @@ public final class Trigger {
                             if (blocks != null) { materials.addAll(blocks.getValues()); found = true; }
                             if (items != null) { materials.addAll(items.getValues()); found = true; }
                         }
-                        if (!found) warn.accept("找不到物品／方塊標籤：" + raw);
+                        if (!found) warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-unknown-item-tag", "value", raw));
                     } else {
                         Material m = Material.matchMaterial(t);
-                        if (m == null) warn.accept("未知的物品／方塊：" + raw);
+                        if (m == null) warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-unknown-item", "value", raw));
                         else materials.add(m);
                     }
                 }
@@ -129,11 +129,11 @@ public final class Trigger {
                         NamespacedKey key = NamespacedKey.fromString(t.substring(1));
                         Tag<EntityType> tag = key == null ? null
                                 : Bukkit.getTag(Tag.REGISTRY_ENTITY_TYPES, key, EntityType.class);
-                        if (tag == null) warn.accept("找不到生物標籤：" + raw);
+                        if (tag == null) warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-unknown-entity-tag", "value", raw));
                         else entities.addAll(tag.getValues());
                     } else {
                         EntityType et = parseEntity(t);
-                        if (et == null) warn.accept("未知的生物：" + raw);
+                        if (et == null) warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-unknown-entity", "value", raw));
                         else entities.add(et);
                     }
                 }
@@ -141,7 +141,7 @@ public final class Trigger {
                     try {
                         keys.add(EntityDamageEvent.DamageCause.valueOf(t.toUpperCase(Locale.ROOT)).name().toLowerCase(Locale.ROOT));
                     } catch (IllegalArgumentException e) {
-                        warn.accept("未知的死亡原因：" + raw);
+                        warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-unknown-cause", "value", raw));
                     }
                 }
                 case WORLD -> keys.add(t);
@@ -161,7 +161,7 @@ public final class Trigger {
                 try {
                     set.add(Source.valueOf(s.trim().toUpperCase(Locale.ROOT)));
                 } catch (IllegalArgumentException e) {
-                    warn.accept("未知的取得來源：" + s);
+                    warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-unknown-source", "value", s));
                 }
             }
             if (!set.isEmpty()) sources = set;
@@ -169,23 +169,23 @@ public final class Trigger {
         Object itemRaw = rawOptions.get("item");
         if (itemRaw != null) {
             item = ItemMatcher.parse(String.valueOf(itemRaw));
-            if (item == null) warn.accept("無法解析物品條件：" + itemRaw);
+            if (item == null) warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-bad-item", "value", itemRaw));
         }
         merchants = lowerSet("merchants");
         professions = lowerSet("professions");
         for (String k : professions) {
             if (!registryHas(io.papermc.paper.registry.RegistryKey.VILLAGER_PROFESSION, "minecraft:" + k)) {
-                warn.accept("未知的村民職業：" + k);
+                warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-unknown-profession", "value", k));
             }
         }
         for (String k : merchants) {
-            if (!k.equals("villager") && !k.equals("wandering_trader")) warn.accept("交易對象只能是 villager 或 wandering_trader：" + k);
+            if (!k.equals("villager") && !k.equals("wandering_trader")) warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-bad-merchant", "value", k));
         }
         minLevel = intOpt("min-level", 0);
-        if (minLevel < 0 || minLevel > 5) warn.accept("村民等級只能是 1~5：" + minLevel);
+        if (minLevel < 0 || minLevel > 5) warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-bad-level", "value", minLevel));
         for (String c : strings("costs")) {
             Material m = Material.matchMaterial(c.trim());
-            if (m == null) warn.accept("未知的交易付出物品：" + c);
+            if (m == null) warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-unknown-cost", "value", c));
             else costs.add(m);
         }
         Map<String, Integer> ench = new java.util.HashMap<>();
@@ -203,11 +203,11 @@ public final class Trigger {
             try {
                 ench.put(name, Math.max(1, Integer.parseInt(lvl)));
             } catch (NumberFormatException ex) {
-                warn.accept("附魔條件格式錯誤：" + e);
+                warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-bad-enchant", "value", e));
             }
         }
         for (String k : ench.keySet()) {
-            if (!registryHas(io.papermc.paper.registry.RegistryKey.ENCHANTMENT, k)) warn.accept("未知的附魔：" + k);
+            if (!registryHas(io.papermc.paper.registry.RegistryKey.ENCHANTMENT, k)) warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-unknown-enchant", "value", k));
         }
         enchantments = Collections.unmodifiableMap(ench);
         Set<String> potions = new HashSet<>();
@@ -216,7 +216,7 @@ public final class Trigger {
             potions.add(k.contains(":") ? k : "minecraft:" + k);
         }
         for (String k : potions) {
-            if (!registryHas(io.papermc.paper.registry.RegistryKey.POTION, k)) warn.accept("未知的藥水種類：" + k);
+            if (!registryHas(io.papermc.paper.registry.RegistryKey.POTION, k)) warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-unknown-potion", "value", k));
         }
         potionTypes = Set.copyOf(potions);
         Object w = rawOptions.get("world");
@@ -236,27 +236,27 @@ public final class Trigger {
             try {
                 statistic = Statistic.valueOf(String.valueOf(st).trim().toUpperCase(Locale.ROOT));
             } catch (IllegalArgumentException e) {
-                warn.accept("未知的原版統計：" + st);
+                warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-unknown-stat", "value", st));
             }
         }
         Object sub = rawOptions.get("sub");
         if (statistic != null && statistic.getType() != Statistic.Type.UNTYPED) {
             if (sub == null) {
-                warn.accept("統計 " + statistic + " 需要 sub（方塊、物品或生物）");
+                warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-stat-needs-sub", "stat", statistic));
                 statistic = null;
             } else if (statistic.getType() == Statistic.Type.ENTITY) {
                 statEntity = parseEntity(String.valueOf(sub).trim().toLowerCase(Locale.ROOT));
-                if (statEntity == null) { warn.accept("未知的生物：" + sub); statistic = null; }
+                if (statEntity == null) { warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-unknown-entity", "value", sub)); statistic = null; }
             } else {
                 statMaterial = Material.matchMaterial(String.valueOf(sub).trim());
-                if (statMaterial == null) { warn.accept("未知的物品／方塊：" + sub); statistic = null; }
+                if (statMaterial == null) { warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-unknown-item", "value", sub)); statistic = null; }
             }
         }
         if (type == TriggerType.STATISTIC && statistic == null) {
-            warn.accept("STATISTIC 觸發缺少有效的 options.statistic");
+            warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-stat-missing"));
         }
         if (type == TriggerType.REACH_REGION && (world == null || min == null || max == null)) {
-            warn.accept("REACH_REGION 觸發需要 options.world、options.min、options.max");
+            warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-region-missing"));
         }
         Object cat = rawOptions.get("category");
         category = cat == null ? null : String.valueOf(cat).toLowerCase(Locale.ROOT);
@@ -335,14 +335,14 @@ public final class Trigger {
         if (o == null) return null;
         String[] parts = String.valueOf(o).split("[,\\s]+");
         if (parts.length != 3) {
-            warn.accept(key + " 座標格式應為 x,y,z：" + o);
+            warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-coord-format", "key", key, "value", o));
             return null;
         }
         try {
             return new int[]{Integer.parseInt(parts[0].trim()), Integer.parseInt(parts[1].trim()),
                     Integer.parseInt(parts[2].trim())};
         } catch (NumberFormatException e) {
-            warn.accept(key + " 座標格式錯誤：" + o);
+            warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-coord-bad", "key", key, "value", o));
             return null;
         }
     }

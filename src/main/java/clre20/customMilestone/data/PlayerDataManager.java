@@ -51,7 +51,7 @@ public final class PlayerDataManager {
             PlayerData d = db.executor().submit(() -> db.load(uuid, name)).get(10, TimeUnit.SECONDS);
             preloaded.put(uuid, new Preloaded(d, System.currentTimeMillis()));
         } catch (Exception e) {
-            plugin.getLogger().log(Level.WARNING, "預載玩家資料失敗：" + name, e);
+            plugin.getLogger().log(Level.WARNING, clre20.customMilestone.config.ConsoleText.t("preload-failed", "player", name), e);
         }
     }
 
@@ -98,7 +98,7 @@ public final class PlayerDataManager {
             }
         }, db.executor()).whenComplete((loaded, err) -> Bukkit.getScheduler().runTask(plugin, () -> {
             if (err != null) {
-                plugin.getLogger().log(Level.WARNING, "讀取玩家資料失敗：" + uuid, err);
+                plugin.getLogger().log(Level.WARNING, clre20.customMilestone.config.ConsoleText.t("player-load-failed", "uuid", uuid), err);
                 return;
             }
             PlayerData cur = online.get(uuid);
@@ -180,7 +180,7 @@ public final class PlayerDataManager {
         try {
             db.executor().execute(() -> db.save(batch));
         } catch (java.util.concurrent.RejectedExecutionException e) {
-            plugin.getLogger().warning("I/O 執行緒已關閉，無法寫入 " + batch.size() + " 筆資料");
+            plugin.getLogger().warning(clre20.customMilestone.config.ConsoleText.t("io-closed", "count", batch.size()));
         }
     }
 

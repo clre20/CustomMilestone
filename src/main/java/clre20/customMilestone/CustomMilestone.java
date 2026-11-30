@@ -57,8 +57,10 @@ public final class CustomMilestone extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        clre20.customMilestone.config.ConsoleText.init(this);
+        clre20.customMilestone.data.SqlStore.setText(clre20.customMilestone.config.ConsoleText::t);
         if (!getDataFolder().exists() && !getDataFolder().mkdirs()) {
-            getLogger().severe("無法建立資料夾 " + getDataFolder());
+            getLogger().severe(clre20.customMilestone.config.ConsoleText.t("folder-failed", "path", getDataFolder()));
         }
         config = new ConfigManager(this);
         config.reload();
@@ -67,7 +69,7 @@ public final class CustomMilestone extends JavaPlugin {
 
         database = new Database(this);
         if (!database.open()) {
-            getLogger().severe("資料庫無法開啟，插件停用。");
+            getLogger().severe(clre20.customMilestone.config.ConsoleText.t("db-open-failed"));
             Bukkit.getPluginManager().disablePlugin(this);
             return;
         }
@@ -78,7 +80,7 @@ public final class CustomMilestone extends JavaPlugin {
         vanilla.build();
         advancements = new AdvancementBridge(this);
         advancements.sync(registry);
-        getLogger().info(advancements.isActive() ? "顯示模式：原版成就" : "顯示模式：降級模式（聊天室廣播）");
+        getLogger().info(clre20.customMilestone.config.ConsoleText.t(advancements.isActive() ? "mode-vanilla" : "mode-fallback"));
 
         progress = new ProgressService(this);
         rewards = new RewardService(this);
@@ -117,7 +119,7 @@ public final class CustomMilestone extends JavaPlugin {
 
         if (pm.getPlugin("PlaceholderAPI") != null) {
             placeholderHook = new PlaceholderHook(this);
-            if (placeholderHook.register()) getLogger().info("已註冊 PlaceholderAPI 變數 %custommilestone_...%");
+            if (placeholderHook.register()) getLogger().info(clre20.customMilestone.config.ConsoleText.t("papi-registered"));
         }
 
         // 插件重載時已在線上的玩家

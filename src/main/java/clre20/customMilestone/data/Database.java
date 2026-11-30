@@ -59,7 +59,7 @@ public final class Database {
                 return true;
             }).get(30, TimeUnit.SECONDS);
         } catch (Exception e) {
-            plugin.getLogger().log(Level.SEVERE, "無法開啟資料庫", e);
+            plugin.getLogger().log(Level.SEVERE, clre20.customMilestone.config.ConsoleText.t("db-open-error"), e);
             return false;
         }
     }
@@ -208,7 +208,7 @@ public final class Database {
                 connection.setAutoCommit(true);
             }
         } catch (SQLException e) {
-            plugin.getLogger().log(Level.SEVERE, "寫入玩家資料失敗", e);
+            plugin.getLogger().log(Level.SEVERE, clre20.customMilestone.config.ConsoleText.t("db-write-failed"), e);
         }
     }
 
@@ -231,7 +231,7 @@ public final class Database {
                 }
             }
         } catch (SQLException e) {
-            plugin.getLogger().log(Level.WARNING, "讀取排行榜失敗", e);
+            plugin.getLogger().log(Level.WARNING, clre20.customMilestone.config.ConsoleText.t("db-top-failed"), e);
         }
         return out;
     }
@@ -247,7 +247,7 @@ public final class Database {
                 if (rs.next()) return UUID.fromString(rs.getString(1));
             }
         } catch (SQLException | IllegalArgumentException e) {
-            plugin.getLogger().log(Level.WARNING, "查詢玩家失敗", e);
+            plugin.getLogger().log(Level.WARNING, clre20.customMilestone.config.ConsoleText.t("db-query-failed"), e);
         }
         return null;
     }
@@ -257,7 +257,7 @@ public final class Database {
         executor.shutdown();
         try {
             if (!executor.awaitTermination(30, TimeUnit.SECONDS)) {
-                plugin.getLogger().warning("資料庫寫入未在 30 秒內完成，強制關閉");
+                plugin.getLogger().warning(clre20.customMilestone.config.ConsoleText.t("db-close-timeout"));
                 executor.shutdownNow();
             }
         } catch (InterruptedException e) {

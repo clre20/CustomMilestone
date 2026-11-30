@@ -72,7 +72,7 @@ public final class AdvancementBridge {
     public void sync(MilestoneRegistry registry) {
         if (plugin.config().displayMode() == ConfigManager.DisplayMode.FALLBACK) {
             if (active) {
-                plugin.getLogger().info("display.mode 為 fallback，已停用原版成就顯示");
+                plugin.getLogger().info(clre20.customMilestone.config.ConsoleText.t("vanilla-disabled"));
             }
             active = false;
             return;
@@ -167,7 +167,7 @@ public final class AdvancementBridge {
                 String json = desired.get(key);
                 try {
                     Advancement adv = Bukkit.getUnsafe().loadAdvancement(key, json);
-                    if (adv == null) throw new IllegalStateException("loadAdvancement 回傳 null");
+                    if (adv == null) throw new IllegalStateException(clre20.customMilestone.config.ConsoleText.t("vanilla-null"));
                     hashes.put(key.toString(), hash(json));
                     loaded++;
                 } catch (UnsupportedOperationException | LinkageError ex) {
@@ -176,12 +176,12 @@ public final class AdvancementBridge {
                     // 單一成就的定義有問題：略過它，不影響其他成就
                     failed++;
                     lastError = ex;
-                    plugin.getLogger().warning("無法註冊原版成就 " + key + "：" + ex.getMessage());
+                    plugin.getLogger().warning(clre20.customMilestone.config.ConsoleText.t("vanilla-register-failed", "key", key, "reason", ex.getMessage()));
                 }
             }
             saveCache();
             if (loaded == 0 && failed > 0 && existing.isEmpty()) {
-                throw new IllegalStateException("所有成就都註冊失敗", lastError);
+                throw new IllegalStateException(clre20.customMilestone.config.ConsoleText.t("vanilla-all-failed"), lastError);
             }
             active = true;
             if (loaded > 0) resyncOnline();
@@ -194,13 +194,14 @@ public final class AdvancementBridge {
             }
             if (orphaned > 0) {
                 pendingRestart += orphaned;
-                plugin.getLogger().warning(orphaned + " 個成就的父節點這次才補註冊，原版畫面要再重啟一次才會正確顯示（資料與進度不受影響）。");
+                plugin.getLogger().warning(clre20.customMilestone.config.ConsoleText.t("vanilla-orphaned", "count", orphaned));
             }
-            plugin.getLogger().info("原版成就同步完成：載入 " + loaded + " 個"
-                    + (stale > 0 ? "，" + stale + " 個已變更或刪除的成就會在伺服器重啟後更新原版畫面" : "") + "。");
+            plugin.getLogger().info(stale > 0
+                    ? clre20.customMilestone.config.ConsoleText.t("vanilla-synced-stale", "count", loaded, "stale", stale)
+                    : clre20.customMilestone.config.ConsoleText.t("vanilla-synced", "count", loaded));
         } catch (Throwable t) {
             active = false;
-            plugin.getLogger().log(Level.WARNING, "無法註冊原版成就，改用降級模式（聊天室廣播＋標題）。原因：" + t, t);
+            plugin.getLogger().log(Level.WARNING, clre20.customMilestone.config.ConsoleText.t("vanilla-fallback", "reason", t), t);
         }
     }
 
@@ -208,7 +209,7 @@ public final class AdvancementBridge {
 
     private String validBackground(String bg) {
         if (bg != null && RESOURCE_ID.matcher(bg).matches()) return bg;
-        plugin.getLogger().warning("分類背景 ID 格式錯誤：" + bg + "，改用預設背景");
+        plugin.getLogger().warning(clre20.customMilestone.config.ConsoleText.t("bad-background", "id", bg));
         return Category.DEFAULT_BACKGROUND;
     }
 
@@ -327,7 +328,7 @@ public final class AdvancementBridge {
                 java.nio.file.Files.createDirectories(file.getParentFile().toPath());
                 java.nio.file.Files.writeString(file.toPath(), json, StandardCharsets.UTF_8);
             } catch (IOException e) {
-                plugin.getLogger().log(Level.WARNING, "無法寫入成就檔案 " + file, e);
+                plugin.getLogger().log(Level.WARNING, clre20.customMilestone.config.ConsoleText.t("vanilla-write-failed", "file", file), e);
             }
         });
     }
@@ -353,7 +354,7 @@ public final class AdvancementBridge {
             try {
                 java.nio.file.Files.writeString(cacheFile.toPath(), content, StandardCharsets.UTF_8);
             } catch (IOException e) {
-                plugin.getLogger().log(Level.WARNING, "無法寫入 advancement-cache.yml", e);
+                plugin.getLogger().log(Level.WARNING, clre20.customMilestone.config.ConsoleText.t("cache-write-failed"), e);
             }
         });
     }

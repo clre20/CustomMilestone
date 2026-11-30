@@ -57,13 +57,13 @@ public final class Milestone {
     public static Milestone fromSection(String id, String categoryId, ConfigurationSection s, Consumer<String> warn) {
         ConfigurationSection ts = s.getConfigurationSection("trigger");
         if (ts == null) {
-            warn.accept("缺少 trigger 區段");
+            warn.accept(clre20.customMilestone.config.ConsoleText.t("ms-no-trigger"));
             return null;
         }
         Trigger trigger = Trigger.fromSection(ts, warn);
         if (trigger == null) return null;
         Material icon = Material.matchMaterial(s.getString("icon", "paper"));
-        if (icon == null) warn.accept("未知的圖示：" + s.getString("icon"));
+        if (icon == null) warn.accept(clre20.customMilestone.config.ConsoleText.t("ms-unknown-icon", "icon", s.getString("icon")));
         List<String> desc = s.isList("description") ? s.getStringList("description")
                 : (s.isString("description") ? List.of(s.getString("description", "")) : List.of());
         List<String> req = new ArrayList<>();

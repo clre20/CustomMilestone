@@ -43,7 +43,7 @@ public final class Reward {
         this.exp = Math.max(0, exp);
         for (String s : this.items) {
             ItemStack st = parseItem(s);
-            if (st == null) warn.accept("無法解析獎勵物品：" + s);
+            if (st == null) warn.accept(clre20.customMilestone.config.ConsoleText.t("rw-bad-item", "value", s));
             entries.add(new Entry(st, amountOf(s), false));
         }
         // 編輯器加入的物品：相同物品合併數量（也會整理舊版本分開存的重複物品），並統一成「數量|Base64」格式
@@ -52,7 +52,7 @@ public final class Reward {
         for (String b : this.storedItems) {
             ItemStack st = decodeStored(b);
             if (st == null) {
-                warn.accept("無法還原編輯器設定的獎勵物品（資料損毀或版本不相容）");
+                warn.accept(clre20.customMilestone.config.ConsoleText.t("rw-restore-failed"));
                 stored.add(new Entry(null, 1, true));
                 normalized.add(b);
                 continue;

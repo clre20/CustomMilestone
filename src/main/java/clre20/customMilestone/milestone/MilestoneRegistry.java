@@ -67,18 +67,18 @@ public final class MilestoneRegistry {
         for (File f : files) {
             String catId = f.getName().substring(0, f.getName().length() - 4).toLowerCase(Locale.ROOT);
             if (!CATEGORY_ID.matcher(catId).matches()) {
-                plugin.getLogger().warning("略過檔案 " + f.getName() + "：檔名只能用小寫英數與底線（1~32 字）");
+                plugin.getLogger().warning(clre20.customMilestone.config.ConsoleText.t("reg-bad-filename", "file", f.getName()));
                 continue;
             }
             if (categories.size() >= MAX_CATEGORIES) {
-                plugin.getLogger().warning("分類數量超過上限 " + MAX_CATEGORIES + "，略過 " + f.getName());
+                plugin.getLogger().warning(clre20.customMilestone.config.ConsoleText.t("reg-too-many-categories", "max", MAX_CATEGORIES, "file", f.getName()));
                 continue;
             }
             YamlConfiguration y = new YamlConfiguration();
             try {
                 y.load(f);
             } catch (IOException | InvalidConfigurationException e) {
-                plugin.getLogger().severe("讀取 " + f.getName() + " 失敗（格式錯誤）：" + e.getMessage());
+                plugin.getLogger().severe(clre20.customMilestone.config.ConsoleText.t("reg-read-failed", "file", f.getName(), "reason", e.getMessage()));
                 continue;
             }
             Category cat = Category.fromSection(catId, y.getConfigurationSection("category"));
@@ -88,15 +88,15 @@ public final class MilestoneRegistry {
                     String id = rawId.toLowerCase(Locale.ROOT);
                     String where = f.getName() + " > " + rawId;
                     if (!Milestone.ID_PATTERN.matcher(id).matches() || id.equals("root")) {
-                        plugin.getLogger().warning(where + "：ID 只能用小寫英數與底線（1~32 字），且不能叫 root");
+                        plugin.getLogger().warning(clre20.customMilestone.config.ConsoleText.t("reg-bad-id", "where", where));
                         continue;
                     }
                     if (milestones.containsKey(id)) {
-                        plugin.getLogger().warning(where + "：ID 與其他成就重複，已略過");
+                        plugin.getLogger().warning(clre20.customMilestone.config.ConsoleText.t("reg-duplicate-id", "where", where));
                         continue;
                     }
                     if (milestones.size() >= MAX_MILESTONES) {
-                        plugin.getLogger().warning("成就數量超過上限 " + MAX_MILESTONES + "，略過 " + where);
+                        plugin.getLogger().warning(clre20.customMilestone.config.ConsoleText.t("reg-too-many", "max", MAX_MILESTONES, "where", where));
                         continue;
                     }
                     ConfigurationSection sec = ms.getConfigurationSection(rawId);
@@ -112,7 +112,7 @@ public final class MilestoneRegistry {
         }
         validateRequires();
         rebuildIndexes();
-        plugin.getLogger().info("已載入 " + categories.size() + " 個分類、" + milestones.size() + " 個成就。");
+        plugin.getLogger().info(clre20.customMilestone.config.ConsoleText.t("reg-loaded", "categories", categories.size(), "milestones", milestones.size()));
     }
 
     /** 移除不存在的前置成就，並打斷循環依賴。 */
@@ -122,7 +122,7 @@ public final class MilestoneRegistry {
             for (String r : m.requires()) {
                 if (r.equals(m.id())) continue;
                 if (!milestones.containsKey(r)) {
-                    plugin.getLogger().warning("成就 " + m.id() + " 的前置成就 " + r + " 不存在，已忽略");
+                    plugin.getLogger().warning(clre20.customMilestone.config.ConsoleText.t("reg-missing-parent", "id", m.id(), "parent", r));
                     continue;
                 }
                 if (!ok.contains(r)) ok.add(r);
@@ -131,7 +131,7 @@ public final class MilestoneRegistry {
         }
         for (Milestone m : new ArrayList<>(milestones.values())) {
             if (hasCycle(m.id(), new HashSet<>(), new HashSet<>())) {
-                plugin.getLogger().warning("成就 " + m.id() + " 的前置成就形成循環，已清除它的前置設定");
+                plugin.getLogger().warning(clre20.customMilestone.config.ConsoleText.t("reg-cycle", "id", m.id()));
                 replaceInternal(milestones.get(m.id()).withRequires(List.of()));
             }
         }
@@ -304,7 +304,7 @@ public final class MilestoneRegistry {
                     Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING);
                 }
             } catch (IOException e) {
-                plugin.getLogger().log(Level.WARNING, "無法儲存分類 " + c.id(), e);
+                plugin.getLogger().log(Level.WARNING, clre20.customMilestone.config.ConsoleText.t("reg-save-failed", "id", c.id()), e);
             }
         });
     }
@@ -316,7 +316,7 @@ public final class MilestoneRegistry {
             try {
                 Files.deleteIfExists(target);
             } catch (IOException e) {
-                plugin.getLogger().log(Level.WARNING, "無法刪除分類檔案 " + categoryId, e);
+                plugin.getLogger().log(Level.WARNING, clre20.customMilestone.config.ConsoleText.t("reg-delete-failed", "id", categoryId), e);
             }
         });
     }

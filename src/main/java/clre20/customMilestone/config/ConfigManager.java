@@ -48,7 +48,7 @@ public final class ConfigManager {
         try {
             zone = ZoneId.of(tz == null ? "Asia/Taipei" : tz);
         } catch (DateTimeException e) {
-            plugin.getLogger().warning("settings.timezone 無效：" + tz + "，改用 Asia/Taipei");
+            plugin.getLogger().warning(ConsoleText.t("bad-timezone", "timezone", tz));
             zone = ZoneId.of("Asia/Taipei");
         }
         ignoreCreative = c.getBoolean("settings.ignore-creative", true);

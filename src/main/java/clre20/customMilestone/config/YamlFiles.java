@@ -30,7 +30,7 @@ public final class YamlFiles {
                 defaults.load(new InputStreamReader(in, StandardCharsets.UTF_8));
             }
         } catch (IOException | InvalidConfigurationException e) {
-            plugin.getLogger().log(Level.SEVERE, "無法讀取內建的 " + resource, e);
+            plugin.getLogger().log(Level.SEVERE, ConsoleText.t("yaml-builtin-unreadable", "file", resource), e);
         }
         return defaults;
     }
@@ -50,7 +50,7 @@ public final class YamlFiles {
         try {
             config.load(file);
         } catch (IOException | InvalidConfigurationException e) {
-            plugin.getLogger().log(Level.SEVERE, resource + " 格式錯誤，已備份為 " + resource + ".broken 並改用預設值：" + e.getMessage());
+            plugin.getLogger().log(Level.SEVERE, ConsoleText.t("yaml-broken", "file", resource, "reason", e.getMessage()));
             try {
                 Files.copy(file.toPath(), new File(plugin.getDataFolder(), resource + ".broken").toPath(),
                         StandardCopyOption.REPLACE_EXISTING);
@@ -71,9 +71,9 @@ public final class YamlFiles {
         if (added > 0) {
             try {
                 config.save(file);
-                plugin.getLogger().info(resource + " 已自動補齊 " + added + " 個缺少的項目。");
+                plugin.getLogger().info(ConsoleText.t("yaml-filled", "file", resource, "count", added));
             } catch (IOException e) {
-                plugin.getLogger().log(Level.WARNING, "無法寫回 " + resource, e);
+                plugin.getLogger().log(Level.WARNING, ConsoleText.t("yaml-save-failed", "file", resource), e);
             }
         }
         config.setDefaults(defaults);

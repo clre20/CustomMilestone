@@ -59,7 +59,7 @@ public final class RewardService {
         Reward r = m.reward();
         for (ItemStack stack : splitStacks(r.buildItems())) {
             if (!addPending(data, stack)) {
-                plugin.getLogger().warning(data.name() + " 的待領取獎勵已滿，" + m.id() + " 的物品獎勵未發放");
+                plugin.getLogger().warning(clre20.customMilestone.config.ConsoleText.t("reward-box-full", "player", data.name(), "id", m.id()));
             }
         }
         runCommands(r, data.name(), data.uuid(), m);
@@ -79,7 +79,7 @@ public final class RewardService {
             try {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line);
             } catch (Exception e) {
-                plugin.getLogger().log(Level.WARNING, "執行獎勵指令失敗（" + m.id() + "）：" + line, e);
+                plugin.getLogger().log(Level.WARNING, clre20.customMilestone.config.ConsoleText.t("reward-command-failed", "id", m.id(), "command", line), e);
             }
         }
     }
@@ -109,7 +109,7 @@ public final class RewardService {
         try {
             bytes = stack.serializeAsBytes();
         } catch (RuntimeException e) {
-            plugin.getLogger().log(Level.WARNING, "無法序列化獎勵物品", e);
+            plugin.getLogger().log(Level.WARNING, clre20.customMilestone.config.ConsoleText.t("reward-serialize-failed"), e);
             return false;
         }
         data.addPending(new PlayerData.PendingReward(UUID.randomUUID().toString(), bytes, System.currentTimeMillis()));

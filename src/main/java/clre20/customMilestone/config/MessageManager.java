@@ -26,6 +26,7 @@ public final class MessageManager {
 
     public void reload() {
         YamlConfiguration c = YamlFiles.loadAndFill(plugin, "messages.yml");
+        ConsoleText.bind(c);
         strings.clear();
         lists.clear();
         for (String key : c.getKeys(true)) {

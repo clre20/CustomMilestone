@@ -33,9 +33,9 @@ public final class DiscordSRVHook {
             Class<?> textChannel = Class.forName("github.scarsz.discordsrv.dependencies.jda.api.entities.TextChannel");
             sendMessage = util.getMethod("sendMessage", textChannel, String.class);
             available = true;
-            plugin.getLogger().info("已偵測到 DiscordSRV。");
+            plugin.getLogger().info(clre20.customMilestone.config.ConsoleText.t("discordsrv-found"));
         } catch (ReflectiveOperationException | LinkageError e) {
-            plugin.getLogger().info("偵測到 DiscordSRV，但版本不相容，降級模式時不會直接同步：" + e.getMessage());
+            plugin.getLogger().info(clre20.customMilestone.config.ConsoleText.t("discordsrv-incompatible", "reason", e.getMessage()));
         }
     }
 
@@ -52,7 +52,7 @@ public final class DiscordSRVHook {
             // 避免成就名稱觸發 @everyone / @here 提及
             sendMessage.invoke(null, channel, plainText.replace("@", "@​"));
         } catch (ReflectiveOperationException | RuntimeException e) {
-            plugin.getLogger().log(Level.FINE, "DiscordSRV 傳送失敗", e);
+            plugin.getLogger().log(Level.FINE, clre20.customMilestone.config.ConsoleText.t("discordsrv-send-failed"), e);
         }
     }
 }
