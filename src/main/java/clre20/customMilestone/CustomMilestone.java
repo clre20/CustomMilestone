@@ -124,7 +124,7 @@ public final class CustomMilestone extends JavaPlugin {
         for (Player p : Bukkit.getOnlinePlayers()) attachOnline(p);
 
         if (getServer().getPluginManager().isPluginEnabled("HttpHub") && clre20.httpHub.api.HttpHubAPI.isAvailable()) {
-            clre20.httpHub.api.HttpHubAPI.registerUpdateCheck(this, "clre20/CustomMilestone", getPluginMeta().getVersion(), "custommilestone.admin.version", null);
+            if (config().updateCheckOnStartup()) clre20.httpHub.api.HttpHubAPI.registerUpdateCheck(this, "clre20/CustomMilestone", getPluginMeta().getVersion(), "custommilestone.admin.version", null);
         } else if (config.updateCheckOnStartup()) {
             updates.check(null);
         }

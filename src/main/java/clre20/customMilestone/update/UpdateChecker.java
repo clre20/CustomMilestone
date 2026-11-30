@@ -1,35 +1,26 @@
 package clre20.customMilestone.update;
 
 import clre20.customMilestone.CustomMilestone;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * 透過 GitHub Releases 檢查更新。結果快取 10 分鐘、不定時輪詢，避免撞到 GitHub 每小時 60 次的限制。
+ * 透過 GitHub Releases 檢查更新：讀 github.com/&lt;repo&gt;/releases/latest 的轉址（不走 API）。
+ * 結果快取 10 分鐘、不定時輪詢。
  */
 public final class UpdateChecker {
 
     public enum Status { UNKNOWN, LATEST, OUTDATED, DEV, NO_RELEASE, ERROR }
 
     public static final String REPO = "clre20/CustomMilestone";
-    private static final String API = "https://api.github.com/repos/" + REPO + "/releases/latest";
     private static final long CACHE_MS = TimeUnit.MINUTES.toMillis(10);
 
     private final CustomMilestone plugin;
-    private final HttpClient client;
     private final AtomicBoolean running = new AtomicBoolean(false);
     private volatile Status status = Status.UNKNOWN;
     private volatile String latest = "";
@@ -38,8 +29,6 @@ public final class UpdateChecker {
 
     public UpdateChecker(CustomMilestone plugin) {
         this.plugin = plugin;
-        this.client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5))
-                .followRedirects(HttpClient.Redirect.NORMAL).build();
     }
 
     public String current() {
@@ -74,39 +63,19 @@ public final class UpdateChecker {
         });
     }
 
+    /** 讀 github.com 的轉址取得最新版本（不走 API，不受每小時 60 次限制）；已在背景執行緒。 */
     private void fetch() {
         try {
-            HttpRequest req = HttpRequest.newBuilder(URI.create(API))
-                    .timeout(Duration.ofSeconds(10))
-                    .header("Accept", "application/vnd.github+json")
-                    .header("User-Agent", "CustomMilestone-UpdateChecker")
-                    .GET().build();
-            HttpResponse<String> res = client.send(req, HttpResponse.BodyHandlers.ofString());
+            String tag = UpdateLookup.latestNow(REPO, "CustomMilestone/" + current());
             checkedAt = System.currentTimeMillis();
-            if (res.statusCode() == 404) {
+            if (tag == null) {
                 status = Status.NO_RELEASE;
                 return;
             }
-            if (res.statusCode() != 200) {
-                status = Status.ERROR;
-                return;
-            }
-            JsonObject o = JsonParser.parseString(res.body()).getAsJsonObject();
-            JsonElement tag = o.get("tag_name");
-            JsonElement html = o.get("html_url");
-            if (tag == null || tag.isJsonNull()) {
-                status = Status.ERROR;
-                return;
-            }
-            latest = strip(tag.getAsString());
-            if (html != null && !html.isJsonNull() && html.getAsString().startsWith("https://github.com/")) {
-                url = html.getAsString();
-            }
+            latest = tag;
+            url = "https://github.com/" + REPO + "/releases/tag/v" + tag;
             int cmp = compare(strip(current()), latest);
             status = cmp < 0 ? Status.OUTDATED : (cmp > 0 ? Status.DEV : Status.LATEST);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            status = Status.ERROR;
         } catch (Exception e) {
             status = Status.ERROR;
         }

@@ -59,7 +59,9 @@ public final class PlayerConnectionListener implements Listener {
         if (!d.pending().isEmpty()) {
             plugin.messages().send(p, "reward.pending-reminder", "count", String.valueOf(d.pending().size()));
         }
-        if (plugin.config().updateNotifyOnJoin() && p.hasPermission("custommilestone.admin.version")) {
+        // 有 HttpHub 時由它統一提醒，避免重複
+        if (plugin.config().updateNotifyOnJoin() && plugin.config().updateCheckOnStartup() && p.hasPermission("custommilestone.admin.version")
+                && !plugin.getServer().getPluginManager().isPluginEnabled("HttpHub")) {
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 Player pl = Bukkit.getPlayer(uuid);
                 if (pl != null) plugin.updates().notifyIfOutdated(pl);
