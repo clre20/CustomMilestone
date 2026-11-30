@@ -118,9 +118,40 @@ public final class Database {
     }
 
     /** 只能在 I/O 執行緒呼叫。一次交易寫入一批快照。 */
+    private static final long[] RETRY_SECONDS = {1, 2, 5, 10, 30};
+
+    /**
+     * 寫入一批快照。快照建立時已清掉髒標記，所以寫入失敗不能直接放棄（已領取的獎勵會變回待領取）：
+     * 失敗時在同一條 I/O 執行緒上重試（1、2、5、10、30 秒後），後面的存檔會排在後面，不會打亂順序；
+     * 全部失敗才記錄嚴重錯誤。只能在 I/O 執行緒呼叫。
+     */
     void save(List<PlayerData.Snapshot> batch) {
         if (batch.isEmpty() || db == null) return;
-        try {
+        for (int attempt = 0; ; attempt++) {
+            try {
+                saveOnce(batch);
+                return;
+            } catch (SQLException e) {
+                if (attempt >= RETRY_SECONDS.length) {
+                    plugin.getLogger().log(Level.SEVERE, clre20.customMilestone.config.ConsoleText.t("db-write-failed"), e);
+                    return;
+                }
+                plugin.getLogger().warning(clre20.customMilestone.config.ConsoleText.t("db-write-retry",
+                        "seconds", RETRY_SECONDS[attempt], "reason", e.getMessage()));
+                db.markSuspect();
+                try {
+                    Thread.sleep(RETRY_SECONDS[attempt] * 1000L);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    plugin.getLogger().log(Level.SEVERE, clre20.customMilestone.config.ConsoleText.t("db-write-failed"), e);
+                    return;
+                }
+            }
+        }
+    }
+
+    private void saveOnce(List<PlayerData.Snapshot> batch) throws SQLException {
+        {
             Connection connection = db.connection();
             connection.setAutoCommit(false);
             try (PreparedStatement player = connection.prepareStatement(
@@ -207,8 +238,6 @@ public final class Database {
             } finally {
                 connection.setAutoCommit(true);
             }
-        } catch (SQLException e) {
-            plugin.getLogger().log(Level.SEVERE, clre20.customMilestone.config.ConsoleText.t("db-write-failed"), e);
         }
     }
 
