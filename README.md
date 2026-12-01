@@ -39,7 +39,7 @@
 - **效能**：
   - 高頻事件在最外層先檢查「有沒有成就用到這個類型」。
   - 不監聽玩家移動；生物群系、座標、統計等用低頻定時檢查並分批處理。
-  - 玩家資料用記憶體快取＋髒資料標記，定時以單一執行緒批次寫入 SQLite（預設）或 MySQL（storage.database，換類型時自動搬移舊資料），登入前非同步預載。
+  - 玩家資料用記憶體快取＋髒資料標記，定時以單一執行緒批次寫入 SQLite（預設）或 MySQL（storage.database，換類型時自動搬移舊資料），登入前非同步預載。寫入失敗時在同一條執行緒上重試（約 1 分鐘內 5 次，存檔順序不變），已領取的獎勵不會因為一次寫入失敗變回可領；MySQL 斷線時會立即重新連線。
 - **其他**：PlaceholderAPI 變數、GitHub 更新檢查、`config.yml` 與 `messages.yml` 自動補齊、所有文字都可在 `messages.yml` 修改。
 
 ## 指令與權限
@@ -236,7 +236,7 @@ Create custom advancements on Paper 26.x and later. Custom milestones are regist
 - **Performance**:
   - Hot events first check whether any milestone uses that trigger type.
   - No movement listener; biomes, areas and statistics are checked on a slow timer in batches.
-  - Player data uses an in-memory cache with dirty flags, written in batches on one thread to SQLite (default) or MySQL (storage.database; data is migrated automatically when you switch), and is preloaded asynchronously before login.
+  - Player data uses an in-memory cache with dirty flags, written in batches on one thread to SQLite (default) or MySQL (storage.database; data is migrated automatically when you switch), and is preloaded asynchronously before login. Failed writes are retried on the same thread (5 times within about a minute, keeping save order), so a single failed write can't make claimed rewards claimable again; a dropped MySQL connection is re-established right away.
 - **Other**: PlaceholderAPI placeholders, GitHub update checks, `config.yml` and `messages.yml` auto-fill, and all text editable in `messages.yml`.
 
 ## Commands & Permissions
