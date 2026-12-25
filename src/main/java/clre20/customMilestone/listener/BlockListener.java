@@ -29,9 +29,14 @@ public final class BlockListener implements Listener {
         Material type = b.getType();
         boolean tracked = plugin.registry().naturalTracked().contains(type);
         if (!tracked && !plugin.registry().hasType(TriggerType.BREAK_BLOCK)) return;
+        // tracked 包含 natural-only 破壞成就與放置成就會用到的方塊種類
         boolean placed = tracked && tracker.consume(b);
         plugin.progress().add(e.getPlayer(), TriggerType.BREAK_BLOCK, 1,
                 t -> t.matchesMaterial(type) && !(placed && t.naturalOnly()));
+        if (placed) {
+            // 挖掉玩家放的方塊：放置方塊成就扣回 1（算淨放置）
+            plugin.progress().subtract(e.getPlayer(), TriggerType.PLACE_BLOCK, 1, t -> t.matchesMaterial(type));
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

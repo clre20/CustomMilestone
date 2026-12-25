@@ -166,7 +166,9 @@ public final class MilestoneRegistry {
             for (String r : m.requires()) {
                 dependents.computeIfAbsent(r, k -> new ArrayList<>()).add(m);
             }
-            if (m.trigger().type() == TriggerType.BREAK_BLOCK && m.trigger().naturalOnly()) {
+            // 要記錄「玩家放置」的方塊：natural-only 破壞成就（自己放的不算）＋放置成就（挖掉自己放的要扣回）
+            if ((m.trigger().type() == TriggerType.BREAK_BLOCK && m.trigger().naturalOnly())
+                    || m.trigger().type() == TriggerType.PLACE_BLOCK) {
                 if (m.trigger().rawTargets().isEmpty()) {
                     for (Material mat : Material.values()) if (mat.isBlock() && !mat.isLegacy()) naturalTracked.add(mat);
                 } else {

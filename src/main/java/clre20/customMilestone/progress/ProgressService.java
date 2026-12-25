@@ -112,6 +112,25 @@ public final class ProgressService {
         debug.remove(id);
     }
 
+    /**
+     * 扣回進度（不會低於 0；已完成的成就不受影響）。
+     * 用於放置方塊：玩家挖掉自己放的方塊時扣 1，放了再挖就刷不了進度。
+     */
+    public void subtract(Player p, TriggerType type, long amount, java.util.function.Predicate<Trigger> filter) {
+        if (amount <= 0) return;
+        List<Milestone> list = plugin.registry().byType(type);
+        if (list.isEmpty()) return;
+        PlayerData d = plugin.data().get(p.getUniqueId());
+        if (d == null) return;
+        for (Milestone m : list) {
+            if (d.isCompleted(m.id()) || !filter.test(m.trigger())) continue;
+            long cur = d.progress(m.id());
+            if (cur > 0) {
+                d.setProgress(m.id(), Math.max(0, cur - amount));
+            }
+        }
+    }
+
     /** 增加量版本的簡便寫法：符合條件就加 amount。 */
     public void add(Player p, TriggerType type, long amount, java.util.function.Predicate<Trigger> filter) {
         if (amount <= 0) return;
