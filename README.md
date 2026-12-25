@@ -160,9 +160,36 @@ milestones:
 | `STATISTIC` | 任何原版統計 | | `statistic`（例如 `JUMP`）、`sub` |
 | `ADVANCEMENT` | 完成指定原版成就 | 成就 ID（`story/mine_diamond`） | |
 | `MILESTONE_COUNT` | 完成自訂成就數 | | `category` |
+| `MYTHIC_KILL` | 擊殺 MythicMobs 怪物（需要 MythicMobs） | 怪物內部名稱（不分大小寫） | `credit`：`last-hit` 補最後一刀（預設）或 `nearby` 附近玩家都算；`radius`：附近的範圍 1～256 格（預設 30） |
+| `SLIMEFUN_RESEARCH` | 解鎖黏液科技研究（需要 Slimefun） | 研究 ID，例如 `slimefun:portable_crafter`（不寫命名空間＝任何附加插件的同名研究） | |
+| `SLIMEFUN_RESEARCH_COUNT` | 已解鎖的黏液科技研究總數（以前解鎖的也算） | | |
+| `SLIMEFUN_ITEM` | 背包裡有這麼多個黏液科技物品（合成、撿起、從機器拿出都算） | 黏液科技物品 ID，例如 `BRONZE_INGOT` | |
+| `SLIMEFUN_PLACE` | 放置黏液科技方塊 | 黏液科技物品 ID，例如 `SOLAR_GENERATOR` | |
+| `SLIMEFUN_MULTIBLOCK` | 使用黏液科技多方塊機器 | 機器 ID，例如 `ENHANCED_CRAFTING_TABLE`、`SMELTERY` | |
 | `MANUAL` | 只能用指令推進 | | |
 
-> 目標不填代表不限（擊殺生物不限目標時不含盔甲座）。原版統計與遊玩時間會包含裝插件之前的累積數值。創造與旁觀模式預設不累積進度。用 `/give` 拿到的物品不會計入「取得物品」。
+> 目標不填代表不限（擊殺生物不限目標時不含盔甲座）。原版統計與遊玩時間會包含裝插件之前的累積數值。創造與旁觀模式預設不累積進度。用 `/give` 拿到的物品不會計入「取得物品」。 MythicMobs 與 Slimefun 觸發在對應插件沒有安裝時不會運作，也不會報錯。
+
+MythicMobs Boss 範例（Boss 倒下時 40 格內的玩家都算）：
+```yaml
+  boss_morsa:
+    name: "&5深淵之主"
+    trigger:
+      type: MYTHIC_KILL
+      targets: [HD_boss_morsa]
+      options:
+        credit: nearby
+        radius: 40
+```
+
+黏液科技範例（使用一次進階工作台）：
+```yaml
+  sf_ect:
+    name: "&a進階工作台"
+    trigger:
+      type: SLIMEFUN_MULTIBLOCK
+      targets: [ENHANCED_CRAFTING_TABLE]
+```
 
 ## 設定檔
 
@@ -357,9 +384,36 @@ milestones:
 | `STATISTIC` | Any vanilla statistic | | `statistic` (e.g. `JUMP`), `sub` |
 | `ADVANCEMENT` | Complete a vanilla advancement | Advancement ID (`story/mine_diamond`) | |
 | `MILESTONE_COUNT` | Number of custom milestones done | | `category` |
+| `MYTHIC_KILL` | Kill MythicMobs mobs (needs MythicMobs) | Mob internal names (case-insensitive) | `credit`: `last-hit` (default) or `nearby` for every player near the death spot; `radius`: 1–256 blocks (default 30) |
+| `SLIMEFUN_RESEARCH` | Unlock Slimefun researches (needs Slimefun) | Research IDs such as `slimefun:portable_crafter` (no namespace = same name from any addon) | |
+| `SLIMEFUN_RESEARCH_COUNT` | Total Slimefun researches unlocked (earlier ones count) | | |
+| `SLIMEFUN_ITEM` | Have this many Slimefun items in the inventory (crafted, picked up or taken from machines) | Slimefun item IDs such as `BRONZE_INGOT` | |
+| `SLIMEFUN_PLACE` | Place Slimefun blocks | Slimefun item IDs such as `SOLAR_GENERATOR` | |
+| `SLIMEFUN_MULTIBLOCK` | Use Slimefun multiblock machines | Machine IDs such as `ENHANCED_CRAFTING_TABLE`, `SMELTERY` | |
 | `MANUAL` | Only advanced by command | | |
 
-> No targets means any (kill triggers without targets exclude armor stands). Vanilla statistics and play time include what was earned before the plugin was installed. Creative and spectator modes don't count by default. Items from `/give` don't count for "acquire items".
+> No targets means any (kill triggers without targets exclude armor stands). Vanilla statistics and play time include what was earned before the plugin was installed. Creative and spectator modes don't count by default. Items from `/give` don't count for "acquire items". MythicMobs and Slimefun triggers do nothing (and log nothing alarming) when those plugins aren't installed.
+
+MythicMobs boss example (every player within 40 blocks of the boss counts):
+```yaml
+  boss_morsa:
+    name: "&5Lord of the Abyss"
+    trigger:
+      type: MYTHIC_KILL
+      targets: [HD_boss_morsa]
+      options:
+        credit: nearby
+        radius: 40
+```
+
+Slimefun example (use the Enhanced Crafting Table once):
+```yaml
+  sf_ect:
+    name: "&aEnhanced Crafting Table"
+    trigger:
+      type: SLIMEFUN_MULTIBLOCK
+      targets: [ENHANCED_CRAFTING_TABLE]
+```
 
 ## Configuration
 

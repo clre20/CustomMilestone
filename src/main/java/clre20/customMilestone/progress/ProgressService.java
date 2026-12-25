@@ -243,6 +243,11 @@ public final class ProgressService {
             case STATISTIC -> statistic(p, t);
             case ADVANCEMENT -> advancementCount(p, t);
             case MILESTONE_COUNT -> milestoneCount(d, m);
+            case SLIMEFUN_ITEM -> plugin.slimefun() == null ? SKIP : plugin.slimefun().heldCount(p, t);
+            case SLIMEFUN_RESEARCH_COUNT -> {
+                long n = plugin.slimefun() == null ? clre20.customMilestone.compatibility.SlimefunHook.NONE : plugin.slimefun().researchCount(p);
+                yield n < 0 ? SKIP : n;
+            }
             default -> SKIP;
         };
     }

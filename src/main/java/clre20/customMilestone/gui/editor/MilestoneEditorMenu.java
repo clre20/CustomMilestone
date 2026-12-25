@@ -216,7 +216,12 @@ public final class MilestoneEditorMenu extends EditorMenu {
         String base = "option." + spec.key();
         Object raw = t.rawOptions().get(spec.key());
         String value;
-        if (raw == null) {
+        if (spec.kind() == TriggerOptions.Kind.CREDIT) {
+            boolean nearby = raw != null && String.valueOf(raw).equalsIgnoreCase("nearby");
+            value = plugin.messages().raw(nearby ? "option.credit.nearby" : "option.credit.last-hit");
+        } else if (raw == null && spec.key().equals("radius")) {
+            value = String.valueOf(clre20.customMilestone.milestone.Trigger.DEFAULT_RADIUS);
+        } else if (raw == null) {
             value = spec.def() instanceof Boolean b
                     ? plugin.messages().raw(b ? "gui.editor.value-true" : "gui.editor.value-false")
                     : plugin.messages().raw("gui.editor.any");
@@ -232,7 +237,7 @@ public final class MilestoneEditorMenu extends EditorMenu {
         lore.add(plugin.messages().raw("gui.editor.option-value", "value", value));
         lore.add("");
         String actionKey = switch (spec.kind()) {
-            case TOGGLE, MERCHANT, LEVEL -> "gui.editor.option-action.cycle";
+            case TOGGLE, MERCHANT, LEVEL, CREDIT -> "gui.editor.option-action.cycle";
             case LIST, TEXT -> "gui.editor.option-action.chat";
             case ITEM -> raw == null ? (pickingItem ? "gui.editor.option-action.picking" : "gui.editor.option-action.item")
                     : "gui.editor.option-action.clear";
@@ -282,6 +287,11 @@ public final class MilestoneEditorMenu extends EditorMenu {
                 Object next = cur == null ? List.of("villager")
                         : (cur.equals("villager") ? List.of("wandering_trader") : null);
                 setOption(p, spec.key(), next);
+                refresh();
+            }
+            case CREDIT -> {
+                String cur = raw == null ? "last-hit" : String.valueOf(raw).toLowerCase(Locale.ROOT);
+                setOption(p, spec.key(), cur.equals("nearby") ? null : "nearby");
                 refresh();
             }
             case LEVEL -> {

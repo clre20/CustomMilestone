@@ -400,6 +400,27 @@ gui:
           - "&7目標數量＝要完成其中幾個"
           - ""
           - "&e左鍵：在聊天室輸入"
+      mythic_mob:
+        name: "&b目標 MythicMobs 怪物"
+        lore:
+          - "&7目前：&f%value%"
+          - "&7MythicMobs 的內部名稱，例如 &fSkeletalKnight"
+          - ""
+          - "&e左鍵：在聊天室輸入"
+      slimefun_id:
+        name: "&b目標黏液科技物品"
+        lore:
+          - "&7目前：&f%value%"
+          - "&7黏液科技物品 ID，例如 &fENHANCED_CRAFTING_TABLE"
+          - ""
+          - "&e左鍵：在聊天室輸入"
+      research:
+        name: "&b目標黏液科技研究"
+        lore:
+          - "&7目前：&f%value%"
+          - "&7研究 ID，例如 &fslimefun:portable_crafter"
+          - ""
+          - "&e左鍵：在聊天室輸入"
     option-name: "&d%name%"
     option-value: "&7目前：&f%value%"
     option-none-title: "&7這個觸發類型沒有進階條件"
@@ -568,6 +589,30 @@ trigger:
     amount: "個自訂成就"
     name: "完成自訂成就數"
     description: ["&7目標數量：完成幾個自訂成就", "&7進階：category（只算某分類）"]
+  mythic-kill:
+    amount: "隻"
+    name: "擊殺 MythicMobs 怪物"
+    description: ["&7目標：MythicMobs 怪物的內部名稱（不寫＝任何 MythicMobs 怪物）", "&7進階：credit（補最後一刀／附近玩家都算）、radius（附近的範圍）", "&7需要 MythicMobs"]
+  slimefun-research:
+    amount: "個研究"
+    name: "解鎖黏液科技研究"
+    description: ["&7目標：研究 ID，例如 &fslimefun:portable_crafter", "&7（不寫命名空間時任何附加插件的同名研究都算；不寫目標＝任何研究）", "&7需要 Slimefun"]
+  slimefun-research-count:
+    amount: "個研究"
+    name: "黏液科技研究總數"
+    description: ["&7目標數量：玩家目前已解鎖的研究總數", "&7之前就解鎖的研究也算", "&7需要 Slimefun"]
+  slimefun-item:
+    amount: "個"
+    name: "取得黏液科技物品"
+    description: ["&7目標：黏液科技物品 ID，例如 &fGRIND_STONE、BRONZE_INGOT", "&7背包裡同時有這麼多個就達成（合成、撿起、從機器拿出都算）", "&7需要 Slimefun"]
+  slimefun-place:
+    amount: "個"
+    name: "放置黏液科技方塊"
+    description: ["&7目標：黏液科技方塊 ID，例如 &fSOLAR_GENERATOR、ELECTRIC_FURNACE", "&7需要 Slimefun"]
+  slimefun-multiblock:
+    amount: "次"
+    name: "使用黏液科技多方塊機器"
+    description: ["&7目標：多方塊機器 ID，例如 &fENHANCED_CRAFTING_TABLE、ORE_CRUSHER、SMELTERY", "&7蓋好後右鍵使用就算一次", "&7需要 Slimefun"]
   manual:
     amount: "（用指令推進）"
     name: "手動（指令）"
@@ -631,6 +676,15 @@ option:
     name: "只算某個分類"
     description: ["&7只計算這個分類中完成的成就數"]
     prompt: "&e請輸入分類 ID（輸入 none 代表全部分類）："
+  credit:
+    name: "擊殺算給誰"
+    description: ["&7補最後一刀：只有打死怪物的玩家", "&7附近玩家：怪物死亡位置範圍內的所有玩家都算（旁觀模式不算）"]
+    last-hit: "補最後一刀"
+    nearby: "附近玩家都算"
+  radius:
+    name: "附近的範圍（格）"
+    description: ["&7擊殺算給附近玩家時，離怪物死亡位置幾格內都算", "&71～256，預設 30"]
+    prompt: "&e請輸入範圍（1～256 格）："
 
 # 後台訊息
 console:
@@ -702,6 +756,13 @@ console:
   tr-region-missing: "REACH_REGION 觸發需要 options.world、options.min、options.max"
   tr-coord-format: "{key} 的座標格式應為 x,y,z：{value}"
   tr-coord-bad: "{key} 的座標格式錯誤：{value}"
+  tr-bad-research: "黏液科技研究 ID 格式錯誤：{value}"
+  tr-bad-credit: "credit 只能是 last-hit 或 nearby：{value}"
+  tr-bad-radius: "radius 要是 1~{max} 的整數：{value}"
+  mythic-hooked: "已連接 MythicMobs {version}（MYTHIC_KILL 觸發可用）"
+  mythic-incompatible: "MythicMobs 版本不相容，MYTHIC_KILL 觸發不會運作：{reason}"
+  slimefun-hooked: "已連接 Slimefun {version}（SLIMEFUN_RESEARCH 觸發可用）"
+  slimefun-incompatible: "Slimefun 版本不相容，黏液科技研究觸發可能不會運作：{reason}"
   reward-box-full: "{player} 的待領取獎勵已滿，{id} 的物品獎勵沒有發放"
   reward-command-failed: "執行獎勵指令失敗（{id}）：{command}"
   reward-serialize-failed: "無法儲存獎勵物品"

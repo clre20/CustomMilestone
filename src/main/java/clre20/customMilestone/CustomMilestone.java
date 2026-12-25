@@ -4,6 +4,8 @@ import clre20.customMilestone.advancement.AdvancementBridge;
 import clre20.customMilestone.advancement.VanillaCatalog;
 import clre20.customMilestone.command.MilestoneCommand;
 import clre20.customMilestone.compatibility.DiscordSRVHook;
+import clre20.customMilestone.compatibility.MythicMobsHook;
+import clre20.customMilestone.compatibility.SlimefunHook;
 import clre20.customMilestone.compatibility.PlaceholderHook;
 import clre20.customMilestone.config.ConfigManager;
 import clre20.customMilestone.config.MessageManager;
@@ -49,6 +51,8 @@ public final class CustomMilestone extends JavaPlugin {
     private ChatInputManager chatInput;
     private EditorService editor;
     private DiscordSRVHook discord;
+    private MythicMobsHook mythic;
+    private SlimefunHook slimefun;
     private UpdateChecker updates;
     private PlayerConnectionListener connectionListener;
     private ItemAcquireListener acquireListener;
@@ -105,6 +109,10 @@ public final class CustomMilestone extends JavaPlugin {
         pm.registerEvents(acquireListener, this);
         pm.registerEvents(new GuiListener(this), this);
         pm.registerEvents(chatInput, this);
+        MythicMobsHook mm = new MythicMobsHook(this);
+        mythic = mm.hook() ? mm : null;
+        SlimefunHook sf = new SlimefunHook(this);
+        slimefun = sf.hook() ? sf : null;
 
         PluginCommand cmd = getCommand("custommilestone");
         if (cmd != null) {
@@ -192,5 +200,9 @@ public final class CustomMilestone extends JavaPlugin {
     public ChatInputManager chatInput() { return chatInput; }
     public EditorService editor() { return editor; }
     public DiscordSRVHook discord() { return discord; }
+    /** MythicMobs 沒有安裝或不相容時為 null。 */
+    public MythicMobsHook mythic() { return mythic; }
+    /** Slimefun 沒有安裝或不相容時為 null。 */
+    public SlimefunHook slimefun() { return slimefun; }
     public UpdateChecker updates() { return updates; }
 }

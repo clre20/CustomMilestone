@@ -27,7 +27,9 @@ public final class TriggerOptions {
         /** 座標：設為自己目前的位置。 */
         POSITION,
         /** 世界：設為自己目前所在的世界，或聊天室輸入。 */
-        WORLD
+        WORLD,
+        /** 擊殺算給誰循環：補最後一刀 → 附近所有玩家。 */
+        CREDIT
     }
 
     public record Spec(String key, Kind kind, Material icon, Object def) { }
@@ -57,6 +59,9 @@ public final class TriggerOptions {
         SPECS.put(TriggerType.STATISTIC, List.of(
                 new Spec("statistic", Kind.TEXT, Material.WRITABLE_BOOK, null),
                 new Spec("sub", Kind.TEXT, Material.NAME_TAG, null)));
+        SPECS.put(TriggerType.MYTHIC_KILL, List.of(
+                new Spec("credit", Kind.CREDIT, Material.PLAYER_HEAD, null),
+                new Spec("radius", Kind.TEXT, Material.SPYGLASS, null)));
         SPECS.put(TriggerType.MILESTONE_COUNT, List.of(new Spec("category", Kind.TEXT, Material.BOOKSHELF, null)));
     }
 

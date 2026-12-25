@@ -27,10 +27,17 @@ public final class Trigger {
 
     public enum Source { PICKUP, CONTAINER, CRAFT, SMELT, FISH, TRADE }
 
+    /** MythicMobs 擊殺算給誰：補最後一刀的人，或死亡位置附近的所有玩家。 */
+    public enum Credit { LAST_HIT, NEARBY }
+
+    public static final int DEFAULT_RADIUS = 30;
+    public static final int MAX_RADIUS = 256;
+
     /** 可在 YAML 的 trigger.options 設定的鍵（編輯器沒有提供的進階條件）。 */
     public static final List<String> OPTION_KEYS = List.of(
             "natural-only", "exclude-spawner", "sources", "item", "merchants", "professions", "min-level",
-            "costs", "enchantments", "potion-types", "world", "min", "max", "statistic", "sub", "category");
+            "costs", "enchantments", "potion-types", "world", "min", "max", "statistic", "sub", "category",
+            "credit", "radius");
 
     private final TriggerType type;
     private final List<String> rawTargets;
@@ -58,6 +65,8 @@ public final class Trigger {
     private Material statMaterial;
     private EntityType statEntity;
     private String category;
+    private Credit credit = Credit.LAST_HIT;
+    private int radius = DEFAULT_RADIUS;
 
     public Trigger(TriggerType type, List<String> targets, long amount, Map<String, Object> options,
                    Consumer<String> warn) {
@@ -144,7 +153,12 @@ public final class Trigger {
                         warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-unknown-cause", "value", raw));
                     }
                 }
-                case WORLD -> keys.add(t);
+                case WORLD, MYTHIC_MOB, SLIMEFUN_ID -> keys.add(t);
+                case RESEARCH -> {
+                    // 可寫 slimefun:portable_crafter 或只寫 portable_crafter（任何命名空間都算）
+                    if (t.indexOf(':') == 0 || t.endsWith(":")) warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-bad-research", "value", raw));
+                    else keys.add(t);
+                }
                 case BIOME, ADVANCEMENT -> keys.add(t.contains(":") ? t : "minecraft:" + t);
                 case NONE -> { }
             }
@@ -260,6 +274,20 @@ public final class Trigger {
         }
         Object cat = rawOptions.get("category");
         category = cat == null ? null : String.valueOf(cat).toLowerCase(Locale.ROOT);
+        Object cr = rawOptions.get("credit");
+        if (cr != null) {
+            String c = String.valueOf(cr).trim().toLowerCase(Locale.ROOT).replace('_', '-');
+            if (c.equals("nearby")) credit = Credit.NEARBY;
+            else if (c.equals("last-hit")) credit = Credit.LAST_HIT;
+            else warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-bad-credit", "value", cr));
+        }
+        if (rawOptions.containsKey("radius")) {
+            int r = intOpt("radius", -1);
+            if (r < 1 || r > MAX_RADIUS) {
+                warn.accept(clre20.customMilestone.config.ConsoleText.t("tr-bad-radius", "value", rawOptions.get("radius"), "max", MAX_RADIUS));
+            }
+            radius = Math.max(1, Math.min(MAX_RADIUS, r < 1 ? DEFAULT_RADIUS : r));
+        }
     }
 
     private static <T extends org.bukkit.Keyed> boolean registryHas(io.papermc.paper.registry.RegistryKey<T> reg, String key) {
@@ -366,6 +394,13 @@ public final class Trigger {
         return rawTargets.isEmpty() || keys.contains(key.toLowerCase(Locale.ROOT));
     }
 
+    /** 黏液科技研究：比對完整 key（slimefun:xxx）或只比對名稱部分。 */
+    public boolean matchesResearch(String namespace, String key) {
+        if (rawTargets.isEmpty()) return true;
+        String k = key.toLowerCase(Locale.ROOT);
+        return keys.contains(namespace.toLowerCase(Locale.ROOT) + ":" + k) || keys.contains(k);
+    }
+
     public Set<Material> materials() { return materials; }
     public Set<String> keys() { return keys; }
     public boolean naturalOnly() { return naturalOnly; }
@@ -385,4 +420,6 @@ public final class Trigger {
     public Material statMaterial() { return statMaterial; }
     public EntityType statEntity() { return statEntity; }
     public String category() { return category; }
+    public Credit credit() { return credit; }
+    public int radius() { return radius; }
 }

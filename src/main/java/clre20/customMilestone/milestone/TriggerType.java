@@ -37,9 +37,15 @@ public enum TriggerType {
     STATISTIC(TargetKind.NONE, Mode.SET, true, Material.WRITABLE_BOOK),
     ADVANCEMENT(TargetKind.ADVANCEMENT, Mode.SET, true, Material.KNOWLEDGE_BOOK),
     MILESTONE_COUNT(TargetKind.NONE, Mode.SET, true, Material.NETHER_STAR),
+    MYTHIC_KILL(TargetKind.MYTHIC_MOB, Mode.ADD, false, Material.WITHER_SKELETON_SKULL),
+    SLIMEFUN_RESEARCH(TargetKind.RESEARCH, Mode.ADD, false, Material.ENCHANTED_BOOK),
+    SLIMEFUN_RESEARCH_COUNT(TargetKind.NONE, Mode.SET, true, Material.BOOKSHELF),
+    SLIMEFUN_ITEM(TargetKind.SLIMEFUN_ID, Mode.SET, true, Material.SLIME_BALL),
+    SLIMEFUN_PLACE(TargetKind.SLIMEFUN_ID, Mode.ADD, false, Material.DISPENSER),
+    SLIMEFUN_MULTIBLOCK(TargetKind.SLIMEFUN_ID, Mode.ADD, false, Material.CRAFTING_TABLE),
     MANUAL(TargetKind.NONE, Mode.ADD, false, Material.COMMAND_BLOCK);
 
-    public enum TargetKind { NONE, MATERIAL, ENTITY, DAMAGE_CAUSE, WORLD, BIOME, ADVANCEMENT }
+    public enum TargetKind { NONE, MATERIAL, ENTITY, DAMAGE_CAUSE, WORLD, BIOME, ADVANCEMENT, MYTHIC_MOB, RESEARCH, SLIMEFUN_ID }
 
     public enum Mode { ADD, SET }
 
