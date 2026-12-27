@@ -253,9 +253,12 @@ public final class ProgressService {
     }
 
     private static boolean inRegion(Player p, Trigger t) {
+        return inRegion(p.getLocation(), t);
+    }
+
+    private static boolean inRegion(Location l, Trigger t) {
         if (t.world() == null || t.min() == null || t.max() == null) return false;
-        if (!p.getWorld().getName().equalsIgnoreCase(t.world())) return false;
-        Location l = p.getLocation();
+        if (!l.getWorld().getName().equalsIgnoreCase(t.world())) return false;
         int x = l.getBlockX(), y = l.getBlockY(), z = l.getBlockZ();
         int[] a = t.min(), b = t.max();
         return x >= a[0] && x <= b[0] && y >= a[1] && y <= b[1] && z >= a[2] && z <= b[2];
@@ -305,6 +308,20 @@ public final class ProgressService {
         for (TriggerType type : TriggerType.values()) {
             if (!type.periodic() || !plugin.registry().hasType(type)) continue;
             handle(p, type, m -> periodicValue(p, d, m));
+        }
+    }
+
+    /** 玩家移到新的方塊格時：只檢查座標範圍與生物群系兩種（位置用事件的目的地）。 */
+    public void checkLocation(Player p, Location to) {
+        boolean region = plugin.registry().hasType(TriggerType.REACH_REGION);
+        boolean biome = plugin.registry().hasType(TriggerType.ENTER_BIOME);
+        if (!region && !biome) return;
+        PlayerData d = plugin.data().get(p.getUniqueId());
+        if (d == null || !canProgress(p)) return;
+        if (region) handle(p, TriggerType.REACH_REGION, m -> inRegion(to, m.trigger()) ? m.target() : SKIP);
+        if (biome) {
+            String key = to.getWorld().getBiome(to.getBlockX(), to.getBlockY(), to.getBlockZ()).key().asString();
+            handle(p, TriggerType.ENTER_BIOME, m -> m.trigger().matchesKey(key) ? m.target() : SKIP);
         }
     }
 

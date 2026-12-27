@@ -4,6 +4,7 @@ import clre20.customMilestone.CustomMilestone;
 import clre20.customMilestone.milestone.Trigger;
 import clre20.customMilestone.milestone.TriggerType;
 import clre20.customMilestone.progress.ProgressService;
+import io.papermc.paper.event.entity.EntityFertilizeEggEvent;
 import io.papermc.paper.event.player.PlayerTradeEvent;
 import org.bukkit.Material;
 import org.bukkit.entity.AbstractVillager;
@@ -21,6 +22,7 @@ import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerLevelChangeEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerShearEntityEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MerchantRecipe;
@@ -51,6 +53,22 @@ public final class LifeListener implements Listener {
         if (!(e.getBreeder() instanceof Player p) || !plugin.registry().hasType(TriggerType.BREED)) return;
         EntityType type = e.getEntity().getType();
         plugin.progress().add(p, TriggerType.BREED, 1, t -> t.matchesEntity(type));
+    }
+
+    /** 嗅探獸、青蛙、海龜繁殖時是「受精下蛋」，不會觸發 EntityBreedEvent，這裡一樣算一次繁殖。 */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onFertilizeEgg(EntityFertilizeEggEvent e) {
+        Player p = e.getBreeder();
+        if (p == null || !plugin.registry().hasType(TriggerType.BREED)) return;
+        EntityType type = e.getMother().getType();
+        plugin.progress().add(p, TriggerType.BREED, 1, t -> t.matchesEntity(type));
+    }
+
+    /** 座標範圍與生物群系：走進新的方塊格就檢查，路過也算（定時檢查仍保留作為補漏）。 */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onMove(PlayerMoveEvent e) {
+        if (!e.hasChangedBlock()) return;
+        plugin.progress().checkLocation(e.getPlayer(), e.getTo());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

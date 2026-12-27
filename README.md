@@ -38,7 +38,7 @@
   - 新增的成就立即出現在原版成就畫面；修改或刪除已註冊的成就時，箱子選單與進度判斷立即更新，原版成就畫面（按 L）與達成彈窗的文字在伺服器重啟後更新（Paper 26.1 無法在執行中移除已註冊的成就）。
 - **效能**：
   - 高頻事件在最外層先檢查「有沒有成就用到這個類型」。
-  - 不監聽玩家移動；生物群系、座標、統計等用低頻定時檢查並分批處理。
+  - 生物群系、座標範圍：玩家走進新的方塊格時才檢查（同一格內移動不處理），路過也算；統計、等級等用低頻定時檢查並分批處理。
   - 玩家資料用記憶體快取＋髒資料標記，定時以單一執行緒批次寫入 SQLite（預設）或 MySQL（storage.database，換類型時自動搬移舊資料），登入前非同步預載。寫入失敗時在同一條執行緒上重試（約 1 分鐘內 5 次，存檔順序不變），已領取的獎勵不會因為一次寫入失敗變回可領；MySQL 斷線時會立即重新連線。
 - **其他**：PlaceholderAPI 變數、GitHub 更新檢查、`config.yml` 與 `messages.yml` 自動補齊、所有文字都可在 `messages.yml` 修改。
 
@@ -147,7 +147,7 @@ milestones:
 | `BREW` | 釀造 | `potion` 等 | `potion-types`：`[strength]` |
 | `ANVIL` | 從鐵砧取出 | 物品 | |
 | `FISH` | 釣魚 | 物品 | `item`：物品細節 |
-| `BREED` / `TAME` / `SHEAR` | 繁殖、馴服、剪毛 | 生物 | |
+| `BREED` / `TAME` / `SHEAR` | 繁殖、馴服、剪毛（嗅探獸、青蛙、海龜受精下蛋也算繁殖） | 生物 | |
 | `CONSUME` | 食用 | 物品 | `item` |
 | `TRADE` | 村民交易 | 換到的物品 | `item`、`merchants`（`villager`、`wandering_trader`）、`professions`、`min-level`、`costs` |
 | `ACQUIRE_ITEM` | 取得物品（認領記號） | 物品 | `sources`（`PICKUP`、`CONTAINER`、`CRAFT`、`SMELT`、`FISH`、`TRADE`）、`item` |
@@ -262,7 +262,7 @@ Create custom advancements on Paper 26.x and later. Custom milestones are regist
   - New milestones appear in the vanilla advancement screen immediately; edits to or deletion of registered milestones update the menus and progress logic at once, while the vanilla screen (L) and toast text update after a restart (Paper 26.1 can't remove registered advancements at runtime).
 - **Performance**:
   - Hot events first check whether any milestone uses that trigger type.
-  - No movement listener; biomes, areas and statistics are checked on a slow timer in batches.
+  - Biomes and areas are checked when a player steps into a new block (moving inside the same block is ignored), so passing through counts; statistics, levels and the like are checked on a slow timer in batches.
   - Player data uses an in-memory cache with dirty flags, written in batches on one thread to SQLite (default) or MySQL (storage.database; data is migrated automatically when you switch), and is preloaded asynchronously before login. Failed writes are retried on the same thread (5 times within about a minute, keeping save order), so a single failed write can't make claimed rewards claimable again; a dropped MySQL connection is re-established right away.
 - **Other**: PlaceholderAPI placeholders, GitHub update checks, `config.yml` and `messages.yml` auto-fill, and all text editable in `messages.yml`.
 
@@ -371,7 +371,7 @@ milestones:
 | `BREW` | Brew | `potion` etc. | `potion-types`: `[strength]` |
 | `ANVIL` | Take out of an anvil | Items | |
 | `FISH` | Fish | Items | `item`: item details |
-| `BREED` / `TAME` / `SHEAR` | Breed, tame, shear | Mobs | |
+| `BREED` / `TAME` / `SHEAR` | Breed, tame, shear (sniffers, frogs and turtles count when fertilized) | Mobs | |
 | `CONSUME` | Eat or drink | Items | `item` |
 | `TRADE` | Villager trades | Result items | `item`, `merchants` (`villager`, `wandering_trader`), `professions`, `min-level`, `costs` |
 | `ACQUIRE_ITEM` | Acquire items (claim marks) | Items | `sources` (`PICKUP`, `CONTAINER`, `CRAFT`, `SMELT`, `FISH`, `TRADE`), `item` |
