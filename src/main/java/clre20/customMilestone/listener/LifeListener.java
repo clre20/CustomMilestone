@@ -23,6 +23,8 @@ import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerLevelChangeEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerShearEntityEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MerchantRecipe;
@@ -69,6 +71,17 @@ public final class LifeListener implements Listener {
     public void onMove(PlayerMoveEvent e) {
         if (!e.hasChangedBlock()) return;
         plugin.progress().checkLocation(e.getPlayer(), e.getTo());
+    }
+
+    /** 傳送（/tp、傳送點、地獄門…）不會觸發 PlayerMoveEvent，用目的地檢查。 */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTeleport(PlayerTeleportEvent e) {
+        plugin.progress().checkLocation(e.getPlayer(), e.getTo());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onRespawn(PlayerRespawnEvent e) {
+        plugin.progress().checkLocation(e.getPlayer(), e.getRespawnLocation());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
